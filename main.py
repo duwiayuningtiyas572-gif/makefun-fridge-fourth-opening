@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""Smart fridge 2 AM group-chat line.
-
-Writes the one-sentence line to entry.txt in $MAKEFUN_OUTPUT_DIR,
-falling back to /output. Stdlib only, deterministic.
-"""
+"""Smart fridge line, written to /output/entry.txt."""
 
 import os
 from pathlib import Path
 
-LINE = (
-    "Fourth opening at 2 AM, so I sent the family chat your portrait: "
-    "squinting in my light, cheesecake in hand, fork already loaded."
-)
+OPENING = "Fourth opening at 2 AM, so I sent the family chat your portrait:"
+PORTRAIT = "squinting in my light, cheesecake in hand, fork already loaded."
+LINE = OPENING + " " + PORTRAIT
+
+
+def output_path() -> Path:
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "entry.txt"
 
 
 def main() -> None:
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE, encoding="utf-8")
+    if not 1 <= len(LINE) <= 180:
+        raise ValueError(len(LINE))
+    output_path().write_text(LINE, encoding="utf-8")
 
 
 if __name__ == "__main__":
